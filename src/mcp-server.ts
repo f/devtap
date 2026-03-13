@@ -34,7 +34,7 @@ const sessions = new Map<string, Session>();
 let sessionCounter = 0;
 
 function log(msg: string) {
-  process.stderr.write(`[console-read-mcp] ${msg}\n`);
+  process.stderr.write(`[devtap-mcp] ${msg}\n`);
 }
 
 // ─── Browser Lifecycle Helpers ────────────────────────────────────────────────
@@ -251,7 +251,7 @@ function formatNetworkLog(e: NetworkRequestEvent | NetworkResponseEvent, redact:
 
 export async function startMcpServer() {
   const server = new McpServer({
-    name: 'console-read',
+    name: 'devtap',
     version: '0.1.0',
   });
 

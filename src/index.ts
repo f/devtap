@@ -17,7 +17,7 @@ import { startMcpServer } from './mcp-server.js';
 const program = new Command();
 
 program
-  .name('console-read')
+  .name('devtap')
   .description('Stream console logs and network activity from all browsers to your terminal')
   .version('0.1.0')
   .option('-b, --browser <browsers>', 'filter to specific browsers (comma-separated, e.g. chrome,firefox,brave,zen,opera)', commaSplit)
@@ -75,7 +75,7 @@ async function run(rawOpts: Record<string, any>) {
   const isInteractive = !opts.json && !opts.llm;
 
   if (isInteractive) {
-    console.log(chalk.bold.cyan('\n  ⚡ console-read') + chalk.dim(' — Stream browser logs to your terminal\n'));
+    console.log(chalk.bold.cyan('\n  ⚡ devtap') + chalk.dim(' — Stream browser logs to your terminal\n'));
   }
 
   // Interactive browser selection when --browser is not specified

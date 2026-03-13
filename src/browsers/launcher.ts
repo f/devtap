@@ -72,7 +72,7 @@ export class LauncherAdapter implements BrowserAdapter {
 
     if (engine === 'firefox') {
       // Create a temporary profile so we don't conflict with an already-running instance
-      this.tempProfile = mkdtempSync(join(tmpdir(), `console-read-${this.name}-`));
+      this.tempProfile = mkdtempSync(join(tmpdir(), `devtap-${this.name}-`));
 
       // Write prefs to enable remote debugging (required for Firefox-based browsers like Zen)
       const prefs = [

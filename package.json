@@ -1,11 +1,11 @@
 {
-  "name": "console-read",
+  "name": "devtap",
   "version": "0.1.0",
   "description": "Stream console logs and network activity from all browsers to your terminal",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "console-read": "dist/index.js"
+    "devtap": "dist/index.js"
   },
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean",

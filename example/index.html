@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>console-read Test Page</title>
+  <title>devtap Test Page</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: system-ui, -apple-system, sans-serif; background: #0a0a0a; color: #e0e0e0; padding: 2rem; }
@@ -28,7 +28,7 @@
 </head>
 <body>
 
-  <h1>⚡ console-read test page</h1>
+  <h1>⚡ devtap test page</h1>
   <p class="sub">Click buttons to generate console and network events. Watch them stream in your terminal.</p>
 
   <div class="grid">
@@ -36,7 +36,7 @@
     <!-- Console Events -->
     <div class="card">
       <h2>Console Logs</h2>
-      <button onclick="console.log('Hello from console-read test page!')">console.log</button>
+      <button onclick="console.log('Hello from devtap test page!')">console.log</button>
       <button class="info" onclick="console.info('ℹ️ Info message:', { user: 'test', id: 42 })">console.info</button>
       <button class="warn" onclick="console.warn('⚠️ Deprecation warning: use fetchV2() instead')">console.warn</button>
       <button class="danger" onclick="console.error('❌ Failed to load configuration', new Error('ENOENT'))">console.error</button>
@@ -236,7 +236,7 @@
     }
 
     // --- Auto-run on load ---
-    console.log('%c console-read test page loaded ', 'background: #00e5ff; color: #000; font-weight: bold; padding: 2px 8px; border-radius: 4px;');
+    console.log('%c devtap test page loaded ', 'background: #00e5ff; color: #000; font-weight: bold; padding: 2px 8px; border-radius: 4px;');
     console.info('User-Agent:', navigator.userAgent);
     console.warn('This page generates intentional errors for testing.');
   </script>

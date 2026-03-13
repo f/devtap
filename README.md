@@ -1,13 +1,13 @@
-# console-read
+# devtap
 
 > Stream console logs and network activity from all your browsers to the terminal in real-time.
 
 ```bash
 # Launch Chrome and start listening
-npx console-read --open http://localhost:3000
+npx devtap --open http://localhost:3000
 
 # Or attach to already-running browsers
-npx console-read
+npx devtap
 ```
 
 ```
@@ -42,20 +42,20 @@ npx console-read
 
 ## Quick Start
 
-The easiest way to use console-read — launch a browser and start listening:
+The easiest way to use devtap — launch a browser and start listening:
 
 ```bash
 # Launch Chrome, open a URL, and stream all logs + network
-npx console-read --open http://localhost:3000
+npx devtap --open http://localhost:3000
 
 # Launch multiple browsers at once
-npx console-read --open http://localhost:3000 --browser chrome,firefox
+npx devtap --open http://localhost:3000 --browser chrome,firefox
 
 # Headless mode (no visible window — great for CI/scripts)
-npx console-read --open http://localhost:3000 --headless
+npx devtap --open http://localhost:3000 --headless
 
 # Headless + JSON output, piped to a file
-npx console-read --open http://localhost:3000 --headless --json > logs.ndjson
+npx devtap --open http://localhost:3000 --headless --json > logs.ndjson
 ```
 
 ## Attach to Running Browsers
@@ -84,60 +84,60 @@ firefox --remote-debugging-port 6000
 Then in another terminal:
 
 ```bash
-npx console-read
+npx devtap
 ```
 
 ## Usage
 
 ```bash
 # Launch browser and open URL (easiest)
-npx console-read --open http://localhost:3000
-npx console-read --open http://localhost:3000 --browser chrome,firefox,webkit
-npx console-read --open http://localhost:3000 --headless
+npx devtap --open http://localhost:3000
+npx devtap --open http://localhost:3000 --browser chrome,firefox,webkit
+npx devtap --open http://localhost:3000 --headless
 
 # Auto-detect and connect to all running browsers
-npx console-read
+npx devtap
 
 # Filter to specific browsers
-npx console-read --browser chrome
-npx console-read --browser chrome,firefox
+npx devtap --browser chrome
+npx devtap --browser chrome,firefox
 
 # Filter to specific streams
-npx console-read --only console
-npx console-read --only network
+npx devtap --only console
+npx devtap --only network
 
 # Tail mode — show last N events then follow
-npx console-read --tail
-npx console-read -n 100
-npx console-read -n 50 --only network
+npx devtap --tail
+npx devtap -n 100
+npx devtap -n 50 --only network
 
 # Filter by host
-npx console-read --host api.example.com
-npx console-read --host "*.example.com"
-npx console-read --host api.example.com,cdn.example.com
+npx devtap --host api.example.com
+npx devtap --host "*.example.com"
+npx devtap --host api.example.com,cdn.example.com
 
 # Filter network by status
-npx console-read --status 4xx
-npx console-read --status 500
+npx devtap --status 4xx
+npx devtap --status 500
 
 # Custom debug ports
-npx console-read --chrome-port 9222 --firefox-port 6000
+npx devtap --chrome-port 9222 --firefox-port 6000
 
 # JSON output (NDJSON, for piping)
-npx console-read --json
+npx devtap --json
 
 # Disable secret redaction
-npx console-read --no-redact
+npx devtap --no-redact
 
 # LLM-readable mode — no colors, markdown-structured
-npx console-read --llm
-npx console-read --llm -n 50 --host api.example.com | pbcopy
+npx devtap --llm
+npx devtap --llm -n 50 --host api.example.com | pbcopy
 
 # Compact network output (single-line)
-npx console-read --compact
+npx devtap --compact
 
 # Launch + headless + filter (great for CI)
-npx console-read --open http://localhost:3000 --headless --only network --host localhost --json
+npx devtap --open http://localhost:3000 --headless --only network --host localhost --json
 ```
 
 ## Output Modes
@@ -184,7 +184,7 @@ Each event is a single JSON line (NDJSON):
 
 ## Secret Redaction
 
-By default, console-read redacts sensitive values:
+By default, devtap redacts sensitive values:
 
 - **Headers**: `Authorization`, `Cookie`, `Set-Cookie`, `X-API-Key`, `X-Auth-Token`, `X-CSRF-Token`, and more
 - **Bodies**: `password`, `secret`, `token`, `api_key`, `client_secret`, `private_key` fields
