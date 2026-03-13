@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>console-read Test Page</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0a0a0a; color: #e0e0e0; padding: 2rem; }
+    h1 { font-size: 1.5rem; margin-bottom: 0.5rem; color: #00e5ff; }
+    p.sub { color: #666; margin-bottom: 2rem; font-size: 0.875rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+    .card { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; padding: 1.25rem; }
+    .card h2 { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; color: #888; margin-bottom: 0.75rem; }
+    button {
+      display: block; width: 100%; padding: 0.5rem 1rem; margin-bottom: 0.5rem;
+      background: #222; border: 1px solid #444; border-radius: 6px;
+      color: #e0e0e0; cursor: pointer; font-size: 0.8125rem; text-align: left;
+      transition: background 0.15s;
+    }
+    button:hover { background: #333; }
+    button.danger { border-color: #c62828; color: #ef5350; }
+    button.warn { border-color: #e65100; color: #ff9800; }
+    button.info { border-color: #1565c0; color: #42a5f5; }
+    button.net { border-color: #2e7d32; color: #66bb6a; }
+    .status { margin-top: 1.5rem; padding: 1rem; background: #111; border-radius: 6px; font-family: monospace; font-size: 0.75rem; color: #666; min-height: 60px; }
+  </style>
+</head>
+<body>
+
+  <h1>⚡ console-read test page</h1>
+  <p class="sub">Click buttons to generate console and network events. Watch them stream in your terminal.</p>
+
+  <div class="grid">
+
+    <!-- Console Events -->
+    <div class="card">
+      <h2>Console Logs</h2>
+      <button onclick="console.log('Hello from console-read test page!')">console.log</button>
+      <button class="info" onclick="console.info('ℹ️ Info message:', { user: 'test', id: 42 })">console.info</button>
+      <button class="warn" onclick="console.warn('⚠️ Deprecation warning: use fetchV2() instead')">console.warn</button>
+      <button class="danger" onclick="console.error('❌ Failed to load configuration', new Error('ENOENT'))">console.error</button>
+      <button onclick="console.debug('Debug: cache hit ratio = 0.87')">console.debug</button>
+      <button onclick="console.table([{name:'Alice',age:30},{name:'Bob',age:25}])">console.table</button>
+    </div>
+
+    <!-- Errors -->
+    <div class="card">
+      <h2>JavaScript Errors</h2>
+      <button class="danger" onclick="undefinedFunction()">ReferenceError (undefined fn)</button>
+      <button class="danger" onclick="null.property">TypeError (null access)</button>
+      <button class="danger" onclick="JSON.parse('{bad json}')">SyntaxError (bad JSON)</button>
+      <button class="danger" onclick="throw new Error('Custom error from button click')">throw Error</button>
+      <button class="danger" onclick="Promise.reject('Unhandled promise rejection!')">Unhandled Promise Rejection</button>
+      <button class="danger" onclick="eval('if (')">SyntaxError (eval)</button>
+    </div>
+
+    <!-- Network: Success -->
+    <div class="card">
+      <h2>Network — Success</h2>
+      <button class="net" onclick="fetchOk('/api/users')">GET /api/users (200)</button>
+      <button class="net" onclick="fetchOk('/api/posts')">GET /api/posts (200)</button>
+      <button class="net" onclick="postJson('/api/login', {username:'admin',password:'secret123'})">POST /api/login (200)</button>
+      <button class="net" onclick="fetchOk('https://jsonplaceholder.typicode.com/todos/1')">GET external API (200)</button>
+    </div>
+
+    <!-- Network: Errors -->
+    <div class="card">
+      <h2>Network — Errors</h2>
+      <button class="danger" onclick="fetchFail('/api/missing')">GET /api/missing (404)</button>
+      <button class="danger" onclick="fetchFail('/api/admin')">GET /api/admin (403)</button>
+      <button class="danger" onclick="fetchFail('/api/crash')">GET /api/crash (500)</button>
+      <button class="danger" onclick="fetchFail('https://doesnotexist.invalid/api')">Network Error (DNS fail)</button>
+      <button class="danger" onclick="abortedRequest()">Aborted Request</button>
+      <button class="warn" onclick="slowRequest()">Slow Request (timeout)</button>
+    </div>
+
+    <!-- Mixed -->
+    <div class="card">
+      <h2>Mixed Scenarios</h2>
+      <button class="warn" onclick="authFlow()">Auth flow (log + network + error)</button>
+      <button class="info" onclick="dataLoad()">Data load (multiple requests)</button>
+      <button class="danger" onclick="cascadeErrors()">Cascade errors (3 errors in a row)</button>
+      <button onclick="heavyLogs()">Burst: 20 logs in 1s</button>
+    </div>
+
+    <!-- Secrets (for redaction testing) -->
+    <div class="card">
+      <h2>Secret Redaction Test</h2>
+      <button class="warn" onclick="logSecrets()">Log secrets (should be redacted)</button>
+      <button class="warn" onclick="postSecrets()">POST with secrets (should be redacted)</button>
+    </div>
+
+  </div>
+
+  <div class="status" id="status">Ready. Click a button above.</div>
+
+  <script>
+    const status = document.getElementById('status');
+    function log(msg) { status.textContent = msg; }
+
+    // --- Network helpers ---
+    async function fetchOk(url) {
+      log(`Fetching ${url}...`);
+      try {
+        const res = await fetch(url);
+        log(`✓ ${res.status} ${url}`);
+      } catch (e) {
+        log(`✗ ${e.message}`);
+      }
+    }
+
+    async function fetchFail(url) {
+      log(`Fetching ${url}...`);
+      try {
+        const res = await fetch(url);
+        log(`← ${res.status} ${url}`);
+      } catch (e) {
+        console.error(`Network error: ${e.message}`);
+        log(`✗ ${e.message}`);
+      }
+    }
+
+    async function postJson(url, body) {
+      log(`POST ${url}...`);
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U',
+          },
+          body: JSON.stringify(body),
+        });
+        log(`✓ ${res.status} ${url}`);
+      } catch (e) {
+        log(`✗ ${e.message}`);
+      }
+    }
+
+    function abortedRequest() {
+      const controller = new AbortController();
+      log('Starting request then aborting...');
+      fetch('/api/slow', { signal: controller.signal }).catch(e => {
+        console.error('Request aborted:', e.message);
+        log('Request aborted');
+      });
+      setTimeout(() => controller.abort(), 50);
+    }
+
+    function slowRequest() {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => {
+        controller.abort();
+        console.warn('Request timed out after 3s');
+        log('Request timed out');
+      }, 3000);
+      log('Slow request... (3s timeout)');
+      fetch('https://httpbin.org/delay/10', { signal: controller.signal })
+        .then(() => clearTimeout(timeout))
+        .catch(() => {});
+    }
+
+    // --- Mixed scenarios ---
+    async function authFlow() {
+      console.log('Starting auth flow...');
+      log('Running auth flow...');
+      await postJson('/api/login', { username: 'admin', password: 'hunter2' });
+      console.info('Login request sent');
+      try {
+        const res = await fetch('/api/profile', {
+          headers: { 'Authorization': 'Bearer expired-token' },
+        });
+        if (!res.ok) throw new Error(`Profile fetch failed: ${res.status}`);
+      } catch (e) {
+        console.error('Auth flow failed:', e.message);
+        log('Auth flow failed');
+      }
+    }
+
+    async function dataLoad() {
+      console.log('Loading data from 3 endpoints...');
+      log('Loading data...');
+      const urls = [
+        'https://jsonplaceholder.typicode.com/users/1',
+        'https://jsonplaceholder.typicode.com/posts?userId=1',
+        'https://jsonplaceholder.typicode.com/albums?userId=1',
+      ];
+      const results = await Promise.allSettled(urls.map(u => fetch(u)));
+      results.forEach((r, i) => {
+        if (r.status === 'fulfilled') console.log(`✓ ${urls[i]} → ${r.value.status}`);
+        else console.error(`✗ ${urls[i]} → ${r.reason}`);
+      });
+      log('Data load complete');
+    }
+
+    function cascadeErrors() {
+      log('Triggering cascade errors...');
+      try { JSON.parse('{nope}'); } catch (e) { console.error('Error 1:', e.message); }
+      try { null.toString(); } catch (e) { console.error('Error 2:', e.message); }
+      try { decodeURIComponent('%'); } catch (e) { console.error('Error 3:', e.message); }
+    }
+
+    function heavyLogs() {
+      log('Bursting 20 logs...');
+      for (let i = 0; i < 20; i++) {
+        const level = ['log', 'info', 'warn', 'debug'][i % 4];
+        console[level](`Burst log #${i + 1}: ${Date.now()}`);
+      }
+    }
+
+    // --- Secret redaction tests ---
+    function logSecrets() {
+      log('Logging secrets...');
+      console.log('API Key:', 'sk-1234567890abcdef');
+      console.log('Token:', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U');
+      console.log('Config:', JSON.stringify({ api_key: 'secret-key-123', password: 'admin123', public_id: 'ok-to-show' }));
+    }
+
+    function postSecrets() {
+      log('POSTing secrets...');
+      fetch('/api/config', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-API-Key': 'supersecretapikey123',
+          'Cookie': 'session=abc123secret',
+        },
+        body: JSON.stringify({
+          password: 'hunter2',
+          client_secret: 'cs_live_abcdef123',
+          token: 'tok_test_12345',
+          name: 'visible field',
+        }),
+      }).catch(() => {});
+    }
+
+    // --- Auto-run on load ---
+    console.log('%c console-read test page loaded ', 'background: #00e5ff; color: #000; font-weight: bold; padding: 2px 8px; border-radius: 4px;');
+    console.info('User-Agent:', navigator.userAgent);
+    console.warn('This page generates intentional errors for testing.');
+  </script>
+
+</body>
+</html>
