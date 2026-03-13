@@ -34,7 +34,7 @@
     "chrome-remote-interface": "^0.33.2",
     "commander": "^12.1.0",
     "inquirer": "^13.2.2",
-    "minimatch": "^10.0.1",
+    "minimatch": "^10.2.3",
     "playwright-core": "^1.49.0",
     "zod": "^4.3.6"
   },
